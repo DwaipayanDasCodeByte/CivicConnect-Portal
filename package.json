@@ -1,0 +1,11 @@
+{
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "start:backend": "node backend/server.js",
+    "build:frontend": "cd frontend && npm run build"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1"
+  }
+}

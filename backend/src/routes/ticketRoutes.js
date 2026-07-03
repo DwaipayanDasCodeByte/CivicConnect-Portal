@@ -1,12 +1,16 @@
 import express from 'express';
-import { createTicket, getTickets } from '../controllers/ticketController.js';
+import { createTicket, getTickets, getTicketByTrackingId, getTicketStats, updateTicketStatus, getMyTickets } from '../controllers/ticketController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-// Citizens can POST a new ticket, but only Admins can GET the full list
 router.route('/')
   .post(createTicket)
   .get(protect, admin, getTickets);
+
+router.route('/stats').get(protect, admin, getTicketStats);
+router.route('/my-tickets').get(protect, getMyTickets);
+router.route('/:trackingId').get(getTicketByTrackingId);
+router.route('/:trackingId/status').patch(protect, admin, updateTicketStatus);
 
 export default router;

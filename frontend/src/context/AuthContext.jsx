@@ -1,12 +1,11 @@
 import React, { createContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import { loginUser, registerUser } from '../services/api';
 
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
 
-  // Check if we already logged in previously
   useEffect(() => {
     const userInfo = localStorage.getItem('userInfo');
     if (userInfo) {
@@ -15,15 +14,25 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    // Send request to the backend we just built!
-    const res = await axios.post('http://localhost:5000/api/auth/login', { 
-      email, 
-      password 
+    const res = await loginUser({ email, password });
+    setUser(res);
+    localStorage.setItem('userInfo', JSON.stringify(res));
+    return res;
+  };
+
+  const register = async (name, email, password) => {
+    const res = await registerUser({ name, email, password });
+    setUser(res);
+    localStorage.setItem('userInfo', JSON.stringify(res));
+    return res;
+  };
+
+  const updateUser = (updatedUser) => {
+    setUser((prev) => {
+      const merged = { ...prev, ...updatedUser };
+      localStorage.setItem('userInfo', JSON.stringify(merged));
+      return merged;
     });
-    
-    // Save the user and token to local storage
-    setUser(res.data);
-    localStorage.setItem('userInfo', JSON.stringify(res.data));
   };
 
   const logout = () => {
@@ -32,7 +41,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, register, updateUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

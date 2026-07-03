@@ -7,6 +7,22 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     role: { type: String, enum: ['Citizen', 'Admin'], default: 'Citizen' },
+    profilePic: { type: String, default: null }, // Path to profile picture
+    points: { type: Number, default: 0 },
+    badges: [
+      {
+        name: { type: String, required: true },
+        description: { type: String },
+        awardedAt: { type: Date, default: Date.now }
+      }
+    ],
+    pointsHistory: [
+      {
+        points: { type: Number, required: true },
+        reason: { type: String, required: true },
+        createdAt: { type: Date, default: Date.now }
+      }
+    ]
   },
   { timestamps: true }
 );
